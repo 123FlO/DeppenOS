@@ -17,14 +17,22 @@ Everything is in English except the intentionally German `mittag` command.
 ## Build and run
 
 ```sh
-make        # builds os.img (boot sector + kernel)
-make run    # boots os.img in QEMU
-make clean  # removes all build artifacts
+make        # builds build/os.img (boot sector + kernel)
+make run    # boots build/os.img in QEMU
+make clean  # removes the build/ directory
 ```
 
-`os.img` is a raw disk image. You can also start it with
-`qemu-system-i386 -drive format=raw,file=os.img` or on real hardware /
+`build/os.img` is a raw disk image. You can also start it with
+`qemu-system-i386 -drive format=raw,file=build/os.img` or on real hardware /
 in VirtualBox.
+
+Over VNC (fish shell):
+
+```fish
+source scripts/bootrun.fish
+funcsave bootrun
+bootrun            # builds build/os.img and shows it via VNC :0
+```
 
 ## Shell commands
 
@@ -52,11 +60,18 @@ are supported.
 ## Structure
 
 ```
-boot.asm   16-bit bootloader: loads the kernel from LBA 1 to 0x10000,
-           enables A20, loads the GDT and enters protected mode
-kernel.c   32-bit kernel: VGA console, keyboard driver, shell (freestanding)
-linker.ld  linker script: kernel at 0x10000, _start entry section first
-Makefile   build: boot.bin + kernel.bin -> os.img
+boot/
+  boot.asm      16-bit bootloader: loads the kernel from LBA 1 to 0x10000,
+                enables A20, loads the GDT and enters protected mode
+kernel/
+  kernel.c      32-bit kernel: VGA console, keyboard driver, shell (freestanding)
+  linker.ld     linker script: kernel at 0x10000, _start entry section first
+build/          build output (created by make): boot.bin, kernel.o,
+                kernel.elf, kernel.bin, os.img
+scripts/
+  bootrun.fish  fish function: build and run the image over VNC
+Makefile        build: boot/boot.asm + kernel/ -> build/os.img
+README.md
 ```
 
 ### Boot sequence

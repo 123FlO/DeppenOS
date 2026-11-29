@@ -716,7 +716,7 @@ static void execute(const char *line)
             __asm__ volatile("cli; hlt");
     } else {
         set_color(COLOR_ERROR);
-        print("Error.\n");
+        print("Error\n");
         set_color(COLOR_DEFAULT);
         print("type 'help' for a list of commands.\n");
     }
